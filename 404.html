@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- GitHub Pages serves this file at any missing URL; base keeps the link and font pointing at the site root (repo: portfolio) -->
-<base href="/portfolio/">
+<!-- GitHub Pages serves this file at any missing URL; base keeps the link and font pointing at the site root.
+     The first path segment is the repository name (e.g. /Portfolio/), so this works whatever its letter case. -->
+<script>document.write('<base href="/' + location.pathname.split('/')[1] + '/">')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Not found — EJ.</title>
 <style>
