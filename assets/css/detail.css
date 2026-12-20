@@ -1,0 +1,116 @@
+/* ── Detail typography system (all project pages) ─────────────────────────
+   Hierarchy: display (project title) > chapter (h2) > sub (h3) > lead/body > caption (mono).
+   Chapter titles: 32–44px desktop, 24–30px mobile. Korean never breaks inside a word (keep-all);
+   multi-line titles are balanced so no single word / ending is left alone on the last line. */
+:root{
+  --t-display:clamp(44px,7vw,112px);
+  --t-next:clamp(40px,6vw,96px);
+  --t-chapter:clamp(24px,calc(1.6vw + 18px),44px);
+  --t-sub:clamp(19px,calc(.7vw + 15px),26px);
+  --t-lead:clamp(19px,1.6vw,26px);
+  --t-body-l:clamp(16px,1.25vw,20px);
+  --t-body:clamp(15px,calc(.25vw + 13.5px),18px);
+  --t-caption:12px;
+  --sp-section:clamp(64px,11vh,128px);
+  --sp-label:clamp(12px,1.6vh,18px);
+  --sp-text:clamp(16px,2.4vh,24px);
+  --sp-media:clamp(24px,4vh,40px);
+}
+/* ── Detail shell ─────────────────────────────────────── */
+.page-detail{background:var(--bg);color:var(--ink);transition:background-color .9s var(--ease),color .9s var(--ease)}
+.page-detail.is-dark{--bg:#0F0F0E;--ink:#F2F1EC;--ink-2:#A6A59F;--line:rgba(242,241,236,.16)}
+.page-detail.is-peach{--bg:#F7E6DB;--ink:#1B1410;--ink-2:#6E5A4E;--line:rgba(27,20,16,.16)}
+:root{--accent:var(--ink)}
+
+.d-hero{height:100vh;height:100svh;position:relative;overflow:hidden}
+.d-hero__media{position:absolute;inset:0;overflow:hidden;background:#0d0d0c;will-change:clip-path}
+.d-hero__media img{width:100%;height:100%;object-fit:cover;transform-origin:50% 30%}
+.d-hero.is-contain .d-hero__media{background:var(--hero-bg,var(--tone));background-image:radial-gradient(90% 80% at 70% 30%,rgba(255,255,255,.14),rgba(255,255,255,0) 65%)}
+/* brand title layered over the hero image (data: hero.overlay) */
+.d-hero__ov{position:absolute;height:auto;object-fit:contain;pointer-events:none;filter:drop-shadow(0 10px 30px rgba(0,0,0,.18))}
+/* Mobicrew: title + car read as one key visual. Both assets are trimmed to their alpha bounds, so the
+   element box = the visible artwork; boxes are sized from width and placed on a shared centre line (48%).
+   Selectors carry .d-hero__media so they beat the generic contain padding / height:100% rules. */
+.d-hero.ov-mobicrew{--cw:min(52vw,calc(64svh * 1.662));--lw:min(35vw,calc(58svh * 1.464));--mid:48svh}
+.d-hero.ov-mobicrew .d-hero__media .d-hero__img{position:absolute;padding:0!important;width:var(--cw);height:calc(var(--cw) * .6017);right:5vw;top:calc(var(--mid) - var(--cw) * .3009);object-fit:contain;transform-origin:50% 50%}
+.d-hero.ov-mobicrew .d-hero__media .d-hero__ov{left:6vw;top:calc(var(--mid) - var(--lw) * .3415);width:var(--lw);height:auto;padding:0}
+.d-hero.ov-wt .d-hero__img{padding:9vh 8vw 5vh 52vw!important}
+.d-hero.ov-wt .d-hero__ov{left:7vw;top:50%;width:min(42vw,680px);transform:translateY(-50%)}
+.d-hero.ov-gmf .d-hero__img{padding:12vh 6vw 20vh!important}
+.d-hero.ov-gmf .d-hero__ov{left:50%;bottom:7vh;width:min(62vw,820px);transform:translateX(-50%)}
+.d-tag{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--line);border-radius:99px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);vertical-align:1px}
+@media (max-width:767px){
+  .d-hero.ov-wt .d-hero__img{padding:38svh 10vw 8svh!important}
+  .d-hero.ov-wt .d-hero__ov{left:8vw;top:13svh;width:84vw;transform:none}
+  .d-hero.ov-gmf .d-hero__img{padding:12svh 8vw 22svh!important}
+  .d-hero.ov-gmf .d-hero__ov{width:84vw;bottom:9svh}
+}
+.d-hero.is-contain .d-hero__media img{object-fit:contain;padding:6vh 6vw}
+/* Mobicrew stacked (phones, portrait tablets): title above car, the pair centred as one group */
+@media (max-width:767px),(max-width:1023px) and (orientation:portrait){
+  .d-hero.ov-mobicrew{--lw:min(80vw,calc(30svh * 1.464));--cw:min(90vw,calc(34svh * 1.662));--gap:3svh;--gh:calc(var(--lw) * .683 + var(--gap) + var(--cw) * .6017)}
+  .d-hero.ov-mobicrew .d-hero__media .d-hero__ov{left:calc(50% - var(--lw) / 2);top:calc(var(--mid) - var(--gh) / 2)}
+  .d-hero.ov-mobicrew .d-hero__media .d-hero__img{right:auto;left:calc(50% - var(--cw) / 2);top:calc(var(--mid) - var(--gh) / 2 + var(--lw) * .683 + var(--gap))}
+}
+.d-hero__cue{position:absolute;left:var(--gut);right:var(--gut);bottom:24px;display:flex;justify-content:space-between;color:#fff;mix-blend-mode:difference}
+
+.d-head{padding:clamp(72px,14vh,160px) var(--gut) 0;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;row-gap:16px}
+.d-idx{grid-column:1/13;color:var(--ink-2)}
+.d-title{grid-column:1/13;font-size:var(--t-display);font-weight:500;letter-spacing:-.05em;line-height:.92}
+.d-headline{grid-column:1/9;font-size:var(--t-lead);font-weight:500;letter-spacing:-.025em;line-height:1.45;margin-top:14px;word-break:keep-all;text-wrap:balance}
+.d-meta{grid-column:1/13;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-top:1px solid var(--line);padding-top:18px;margin:clamp(40px,7vh,80px) 0 0}
+.d-meta dt{color:var(--ink-2)}
+.d-meta dd{margin:4px 0 0;text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:14px;color:var(--ink)}
+.d-meta .pending{color:var(--ink-2)}
+.d-overview{grid-column:1/13;display:grid;grid-template-columns:subgrid;margin-top:clamp(48px,8vh,96px)}
+.d-overview>.mono{grid-column:1/4;color:var(--ink-2)}
+.d-summary{grid-column:5/12;font-size:var(--t-body-l);line-height:1.75;word-break:keep-all;text-wrap:pretty}
+
+/* chapter system */
+.chapters{position:relative}
+.chap{position:relative;padding:var(--sp-section) var(--gut) 0}
+.ch-label{display:flex;gap:14px;color:var(--ink-2);margin-bottom:var(--sp-label)}
+.ch-label span:first-child{color:var(--ink)}
+/* chapter title (h2 level): one size everywhere — never larger than the work it introduces */
+.ch-statement{font-size:var(--t-chapter);font-weight:500;letter-spacing:-.03em;line-height:1.28;max-width:22em;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
+.ch-body{max-width:34em;margin:var(--sp-text) 0 0 auto;font-size:var(--t-body);line-height:1.75;color:var(--ink-2);word-break:keep-all;text-wrap:pretty}
+.ch-tag{margin-top:var(--sp-text);color:var(--ink-2);text-transform:none;letter-spacing:.02em;font-size:var(--t-caption);word-break:keep-all}
+figure{margin:0}
+.chapters img{width:100%;height:auto}
+
+.d-credits{margin-top:clamp(88px,14vh,160px);padding:40px var(--gut) 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px}
+.d-credits>.mono{grid-column:1/4;color:var(--ink-2)}
+.d-credits dl{grid-column:5/13;margin:0}
+.d-credits dl div{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.d-credits dt{color:var(--ink-2)}
+.d-credits dd{margin:0}
+.d-note{grid-column:5/13;margin-top:18px;color:var(--ink-2);text-transform:none;letter-spacing:.02em}
+
+.d-next{margin-top:clamp(80px,14vh,160px);border-top:1px solid var(--line);padding:32px var(--gut) clamp(80px,14vh,140px);position:relative}
+.d-backs{display:flex;flex-wrap:wrap;gap:4px 28px;margin-bottom:clamp(40px,8vh,96px)}
+.d-back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);transition:color .3s}
+.d-back:hover{color:var(--ink)}
+.d-room{grid-column:1/13;justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink-2);transition:color .3s}
+.d-room i{font-style:normal;transition:transform .5s var(--ease)}
+.d-room:hover{color:var(--ink)}
+.d-room:hover i{transform:translateX(-4px)}
+.d-nextlink{display:block;position:relative}
+.d-nextlink .mono{display:block;color:var(--ink-2);margin-bottom:12px}
+.d-nexttitle{display:block;font-size:var(--t-next);font-weight:500;letter-spacing:-.045em;line-height:.95}
+.d-nextimg{position:absolute;left:0;top:0;width:min(28vw,360px);pointer-events:none;opacity:0;transform:translate(-50%,-50%);transition:opacity .35s;margin:-10% 0 0 -14%}
+.d-nextlink:hover .d-nextimg{opacity:1}
+.d-nextimg img{width:100%;height:auto}
+@media (hover:none){.d-nextimg{position:static;opacity:1;width:60%;margin:24px 0 0;transform:none}}
+
+@media (max-width:767px){
+  .d-headline,.d-summary,.d-overview>.mono{grid-column:1/13}
+  .d-head,.d-credits{column-gap:10px}
+  .d-meta{grid-template-columns:1fr 1fr}
+  .d-credits>.mono,.d-credits dl,.d-note{grid-column:1/13}
+  .d-credits dl{margin-top:16px}
+  .d-credits dl div{grid-template-columns:90px 1fr}
+  .ch-body{margin-left:0}
+}
+
+/* pinned chapters: spacing as margin so the pin starts flush with the viewport top */
+.gs-off,.gs-focus,.gs-pause,.bb-flow,.gmf-inspect,.mc-drive,.wt-stage,.dg-strip{padding-top:0;margin-top:var(--sp-section)}

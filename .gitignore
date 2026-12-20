@@ -1,0 +1,20 @@
+# local-only: design proposal, asset pipeline (contains local folder paths), OS files
+_proposal/
+tools/
+.DS_Store
+
+# not published: files no page loads (kept on disk, only left out of the repo)
+assets/projects/*/crop-*
+assets/projects/ddangyo/frame-*
+assets/vendor/three.module.min.js
+assets/js/rooms.js
+assets/js/exhibition.js
+assets/js/archive.js
+assets/js/shaders.js
+serve.py
+
+# not loaded by any page (checked 2026-12-20): composite object images replaced by layers, unused large board, unused sticker
+assets/objects/object-ddangyo.webp
+assets/objects/object-world-trophy.webp
+assets/projects/gmf/board-4000.webp
+assets/projects/mobicrew/goods-sticker-139.webp

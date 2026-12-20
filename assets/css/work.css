@@ -1,0 +1,58 @@
+/* ── Work Index (work/) + category screens (work/?room=…) ──────────────
+   Uses main.css tokens and the shared card styles (.sw-*, .cv). Prefix: wi-. */
+.page-work{background:var(--bg);color:var(--ink)}
+.wi{outline:none;min-height:100vh;max-width:1680px;margin:0 auto;padding:0 var(--gut)}
+.wi-static{margin-top:24px;display:grid;gap:10px;padding-top:120px}
+.wi-static a{text-decoration:underline;text-underline-offset:4px}
+
+/* category tabs: sticky under the header, text links on a rule (never pills) */
+.wi-tabs{position:sticky;top:0;z-index:20;margin:0 calc(var(--gut) * -1);padding:72px var(--gut) 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.wi-tabs__in{display:flex;gap:4px 32px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wi-tabs__in::-webkit-scrollbar{display:none}
+.wi-tabs a{position:relative;flex:none;display:inline-flex;align-items:baseline;gap:6px;min-height:44px;padding:12px 0;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);transition:color .3s;white-space:nowrap}
+.wi-tabs a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.wi-tabs a:hover,.wi-tabs a[aria-current="page"]{color:var(--ink)}
+.wi-tabs a[aria-current="page"]::after,.wi-tabs a:hover::after{transform:scaleX(1)}
+.wi-tabs__no{opacity:.6;margin-right:2px}
+.wi-tabs sup{font-size:9px}
+
+/* top block */
+.wi-top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:12px;padding:clamp(36px,7vh,72px) 0 0;align-items:end}
+.wi-top>*{grid-column:1/13}
+.wi-kicker{display:flex;justify-content:space-between;gap:16px;color:var(--ink-2)}
+.wi-back{display:inline-flex;align-items:center;min-height:44px;margin:-14px 0;color:var(--ink)}
+.wi-back:hover{text-decoration:underline;text-underline-offset:4px}
+.wi-title{grid-column:1/9;font-size:clamp(48px,7vw,112px);font-weight:500;letter-spacing:-.055em;line-height:.95;margin-top:8px}
+.wi-title__no{display:inline-block;font-family:var(--mono);font-size:max(11px,.11em);letter-spacing:.06em;vertical-align:top;margin:.5em .9em 0 0;color:var(--ink-2)}
+.wi-lead{grid-column:9/13;font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:var(--ink-2)}
+.wi-count{grid-column:1/13;padding-top:14px;border-top:1px solid var(--ink);margin-top:clamp(20px,4vh,40px)}
+.wi-top:not(.is-cat) .wi-lead{align-self:end}
+
+.wi-body{padding-bottom:clamp(80px,14vh,160px)}
+.wi-body.is-cat{padding-top:clamp(28px,5vh,48px)}
+.wi-body.is-cat .sw-feature__media .cv{aspect-ratio:16/11}
+.wi-body.is-cat .sw-feature .sw-title{font-size:clamp(32px,3vw,52px)}
+
+/* previous / next category */
+.wi-nav{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-bottom:clamp(80px,14vh,160px)}
+.wi-nav a{display:grid;gap:8px;padding:28px 0;min-height:44px}
+.wi-nav a.is-next{text-align:right}
+.wi-nav .mono{color:var(--ink-2)}
+.wi-nav b{font-size:clamp(24px,2.8vw,44px);font-weight:500;letter-spacing:-.035em}
+.wi-nav a:hover b{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+
+@media (max-width:1023px){
+  .wi-top{column-gap:16px}
+  .wi-title,.wi-lead{grid-column:1/13}
+}
+@media (max-width:767px){
+  .wi-tabs{padding-top:60px}
+  .wi-tabs__in{gap:0 22px}
+  .wi-top{column-gap:10px;padding-top:28px}
+  .wi-title{font-size:clamp(40px,12vw,56px)}
+  .wi-nav{grid-template-columns:1fr}
+  .wi-nav a.is-next{text-align:left;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){
+  .wi-tabs a::after{transition:none}
+}

@@ -1,0 +1,299 @@
+/* ── Design Objects (V2) ─────────────────────────────────
+   Loaded ONLY by the home page (index.html) and the Work pages (work/index.html).
+   Detail pages never load this file, so their styles are untouched.
+   Prefixes: oh- (home), oc/oo/ol (home object canvas, object, label), fx- (object effects), ob (collage layer), gx (gallery), wc-/wa- (category). */
+html.theme-objects{             /* V3: clean white canvas (detail pages keep their own colours) */
+  --bg:#FFFFFF;
+  --bg-2:#FFFFFF;
+  --ink:#181818;
+  --ink-2:#5F5F5F;
+  --line:#E2E2E2;
+  --paper:#FFFFFF;
+  --accent:#2847EB;
+}
+html.theme-objects :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.theme-objects .cv{background-image:none}   /* no gradient sheen on listing frames */
+
+/* ── Shared object layer ─────────────────────────────── */
+.ob{position:absolute;left:var(--x);top:var(--y);width:var(--wd);height:auto;max-width:none;
+  rotate:var(--r);
+  translate:calc(var(--px,0) * var(--d) * 10px + var(--hx,0px)) calc(var(--py,0) * var(--d) * 8px + var(--hy,0px));
+  transition:translate .7s var(--ease),scale .7s var(--ease),box-shadow .7s var(--ease);
+  filter:drop-shadow(0 10px 14px rgba(24,24,24,.07));user-select:none;-webkit-user-drag:none}
+.ob.is-screen{border-radius:12px;filter:none;box-shadow:0 8px 20px rgba(24,24,24,.08),0 0 0 1px rgba(24,24,24,.06)}
+.ob.is-print{filter:none;box-shadow:0 8px 22px rgba(24,24,24,.09)}
+.ob.is-main{z-index:2}
+
+/* ── Home: Orbit Gallery ───────────────────────────────
+   One full-screen stage: the name in the centre, six project objects on one ellipse around it.
+   orbit.js sets each object's transform from its angle (never fixed x/y) and sizes the ring to the stage,
+   so every object and caption stays on screen. No cards, rules, columns or category groups here. */
+.oh{position:relative;height:100svh;min-height:560px;max-width:1920px;margin:0 auto;padding:72px 0 0;overflow:hidden}
+.oh-center{position:absolute;left:50%;top:calc(50% + 36px);translate:-50% -50%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,1.8vh,20px);text-align:center;pointer-events:none;width:max-content;max-width:90vw}
+.oh-name{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:clamp(36px,4.6vw,76px);font-weight:600;letter-spacing:-.05em;line-height:.9;white-space:nowrap}
+.oh-role{color:var(--ink-2);font-weight:400}
+.oh-line{font-size:clamp(16px,1.4vw,22px);font-weight:500;letter-spacing:-.025em;line-height:1.45}
+.oh-line span{display:block}              /* intended two lines (data.js heroLines): no lone last word */
+.oh-all{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:500;border-bottom:1px solid var(--ink);transition:color .3s,border-color .3s}
+.oh-all i{font-style:normal;transition:transform .5s var(--ease)}
+.oh-all:hover{color:var(--accent);border-color:var(--accent)}
+.oh-all:hover i{transform:translateX(5px)}
+
+.oh-stage{position:absolute;inset:72px 0 0 0;z-index:3;pointer-events:none}
+.oc{position:absolute;inset:0;pointer-events:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}   /* pan-y: page scroll stays native, horizontal swipe turns the ring */
+.oc.is-drag{cursor:grabbing}
+.oc.is-drag .oo{pointer-events:none}
+.oo{position:absolute;left:0;top:0;display:block;color:var(--ink);will-change:transform;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+.oo:focus-visible{outline:none}
+.oo:focus-visible .oo__art{outline:2px solid var(--accent);outline-offset:10px;border-radius:6px}
+.oo__art{position:relative;display:block;aspect-ratio:var(--ar);rotate:var(--r);transition:rotate .8s var(--ease),translate .8s var(--ease),scale .8s var(--ease);
+  filter:drop-shadow(0 12px 14px rgba(20,20,20,.07))}
+.oo__l{position:absolute;inset:0;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
+.oo__cap{position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 6px;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;
+  opacity:0;transition:opacity .35s,translate .5s var(--ease);pointer-events:none}
+.oo__cap b{font-size:15px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.oo__cap b small{font-size:12px;font-weight:400;color:var(--ink-2);margin-left:6px}
+.oo__cap .mono{color:var(--accent)}
+.oo.cap-up .oo__cap{top:auto;bottom:calc(100% + 18px)}
+.oo.is-on .oo__cap{opacity:1;translate:-50% 0}
+.oo.is-on{z-index:30!important}
+.od{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--c);opacity:.55;pointer-events:none;will-change:transform}
+
+.oh-hint,.oh-sel{position:absolute;bottom:clamp(14px,2.4vh,26px);z-index:4;color:var(--ink-2);margin:0}
+.oh-hint{left:var(--gut)}
+.oh-sel{right:var(--gut)}
+.oh-hint-t{display:none}
+@media (hover:none){.oh-hint-d{display:none}.oh-hint-t{display:inline}}
+
+/* ── Object micro-interactions (each object moves its own way; all return on leave) ── */
+
+/* 01 Bbangsil — the bread rises like dough, warm steam drifts up */
+.oo--bbangsil .oo__main{transform-origin:50% 88%;transition:scale .9s cubic-bezier(.34,1.7,.5,1),filter .6s}
+.oo--bbangsil.is-on .oo__main{scale:1.09 1.13;filter:saturate(1.12) brightness(1.03)}
+.fx-steam{position:absolute;left:30%;bottom:84%;width:42%;overflow:visible;opacity:0;transition:opacity .5s;pointer-events:none}
+.fx-steam path{fill:none;stroke:rgba(160,128,100,.42);stroke-width:4.5;stroke-linecap:round;filter:blur(1.4px);stroke-dasharray:120;stroke-dashoffset:120}
+.oo--bbangsil.is-on .fx-steam{opacity:1}
+.oo--bbangsil.is-on .fx-steam path{animation:steam 2.2s ease-out infinite}
+.oo--bbangsil.is-on .fx-steam path:nth-child(2){animation-delay:.45s}
+.oo--bbangsil.is-on .fx-steam path:nth-child(3){animation-delay:.9s}
+@keyframes steam{0%{stroke-dashoffset:120;opacity:0;translate:0 10px}30%{opacity:1}100%{stroke-dashoffset:-60;opacity:0;translate:0 -22px}}
+
+/* 02 GMF — the planet turns on its tilted axis, a moon travels the gold ring */
+.oo--gmf .oo__art{transition:rotate 1.2s cubic-bezier(.34,1.3,.5,1),translate .8s var(--ease)}
+.oo--gmf.is-on .oo__art{rotate:calc(var(--r) - 14deg);translate:0 -6px}
+.fx-orbit{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity .4s}
+.fx-moon{fill:#E9C46A;stroke:#B8892E;stroke-width:3;offset-path:path('M -446 0 A 446 74 0 1 0 446 0 A 446 74 0 1 0 -446 0');offset-rotate:0deg;offset-distance:8%;animation:orbit 3.2s linear infinite paused}
+.oo--gmf.is-on .fx-orbit{opacity:1}
+.oo--gmf.is-on .fx-moon{animation-play-state:running}
+@keyframes orbit{0%{offset-distance:0%;opacity:1}46%{opacity:1}52%{opacity:0}96%{opacity:0}100%{offset-distance:100%;opacity:1}}
+
+/* 03 Gunsan — the case pops, a postcard (the campaign's lighthouse poster) slides out */
+.oo--gunsan .oo__main{transform-origin:50% 100%;transition:rotate .7s cubic-bezier(.34,1.6,.5,1),translate .7s cubic-bezier(.34,1.6,.5,1)}
+.oo--gunsan.is-on .oo__main{rotate:-3deg;translate:0 -4px}
+.fx-card{position:absolute;left:31%;top:10%;width:38%;aspect-ratio:340 / 502;padding:5%;background:#fff;box-shadow:0 6px 16px rgba(20,20,20,.12);
+  rotate:-4deg;translate:0 30%;opacity:0;transition:translate .8s cubic-bezier(.34,1.5,.5,1) .06s,rotate .8s cubic-bezier(.34,1.5,.5,1) .06s,opacity .3s}
+.fx-card img{display:block;width:100%;height:100%;object-fit:cover}
+.oo--gunsan.is-on .fx-card{translate:16% -58%;rotate:8deg;opacity:1}
+
+/* 04 Mobicrew — headlights switch on, then a short roll forward */
+.oo--mobicrew .oo__art{transition:translate .7s cubic-bezier(.3,1.5,.55,1) .12s}
+.oo--mobicrew.is-on .oo__art{translate:14px 3px}
+.fx-lamp{position:absolute;left:69%;top:43%;width:11%;aspect-ratio:2 / 1;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,250,225,1),rgba(255,236,170,.75) 45%,rgba(255,226,140,0));mix-blend-mode:normal}
+.fx-lamp.is-fog{left:73%;top:66%;width:7%}
+.fx-beam{position:absolute;left:76%;top:34%;width:46%;height:46%;pointer-events:none;opacity:0;
+  background:radial-gradient(60% 50% at 0% 50%,rgba(255,226,140,.55),rgba(255,226,140,0) 70%);filter:blur(4px);transform-origin:0 50%;scale:.4 1;transition:opacity .4s,scale .6s var(--ease)}
+.oo--mobicrew.is-on .fx-lamp{animation:lamp .5s steps(1,end) forwards}
+.oo--mobicrew.is-on .fx-beam{opacity:1;scale:1 1;transition-delay:.25s}
+@keyframes lamp{0%{opacity:.9}20%{opacity:.2}40%{opacity:1}60%{opacity:.4}100%{opacity:1}}
+
+/* 05 World Trophy — the crown flips over and drops to become the trophy base */
+.oo--world-trophy .oo__art{perspective:600px}
+.fx-crown{inset:0 0 auto 0;height:33.9%;transform-origin:50% 50%;
+  transition:transform .9s cubic-bezier(.5,1.35,.5,1);z-index:1}
+.fx-cone{inset:33.9% 0 auto 0;height:66.1%;transition:transform .8s cubic-bezier(.34,1.4,.5,1);z-index:2}
+.oo--world-trophy.is-on .fx-crown{transform:translateY(186%) rotateX(180deg) scale(.92)}
+.oo--world-trophy.is-on .fx-cone{transform:translateY(-46%)}
+
+/* 06 Ddangyo — the handset lifts off, the coiled cord stretches after it */
+.fx-handset{transform-origin:59% 4.5%;transition:transform .8s cubic-bezier(.34,1.5,.5,1)}
+.fx-cord{transform-origin:60% 76.5%;transition:transform .8s cubic-bezier(.34,1.5,.5,1)}
+.oo--ddangyo.is-on .fx-handset{transform:translateY(-9%) rotate(-9deg)}
+.oo--ddangyo.is-on .fx-cord{transform:scaleY(1.125) skewX(-2deg)}
+.oo--ddangyo.is-on .fx-base{animation:ring .5s ease-in-out 2}
+@keyframes ring{0%,100%{rotate:0deg}25%{rotate:-1.5deg}75%{rotate:1.5deg}}
+
+/* click: the chosen object comes forward, the rest steps back, then the detail page opens */
+.oc.is-leaving .oo:not(.is-chosen),.oc.is-leaving .od{opacity:0;transition:opacity .3s}
+.oc.is-leaving .oo.is-chosen .oo__art{scale:1.16;transition:scale .45s var(--ease)}
+.oc.is-leaving .oo.is-chosen .oo__cap{opacity:0}
+.oh.is-leaving .oh-center,.oh.is-leaving .oh-hint,.oh.is-leaving .oh-sel{opacity:.12;transition:opacity .35s}
+
+/* touch screens: no hover, so the name is always shown under each object and one tap opens it */
+@media (hover:none){
+  .oo .oo__cap{opacity:1;translate:-50% 0}
+  .oo .oo__cap .mono{display:none}
+  .oo .oo__cap b{font-size:13px}
+  .oo .oo__cap b small{display:none}
+}
+@media (max-width:767px){
+  .oh{min-height:600px;padding-top:64px}
+  .oh-stage{inset:64px 0 0 0}
+  .oh-center{top:calc(50% + 32px);max-width:70vw;gap:10px}
+  .oh-name{font-size:clamp(30px,9vw,38px);gap:6px}
+  .oh-line{font-size:14px}
+  .oh-all{font-size:14px;min-height:40px}
+  .oo__cap b{font-size:13px}
+  .oh-sel{display:none}
+  .oh-hint{left:50%;translate:-50% 0;white-space:nowrap;bottom:10px}
+  .oh-center{gap:8px}
+}
+
+/* ── About (home): title and body share one left edge ── */
+.theme-objects .about__lead{margin-top:clamp(36px,6vh,72px)}
+.theme-objects .about__grid{margin-top:clamp(28px,3.4vw,48px);row-gap:clamp(56px,8vh,88px)}
+.theme-objects .about__body{grid-column:1 / -1;grid-row:1;max-width:min(100%,800px);line-height:1.65;text-wrap:pretty}
+.theme-objects .about__caps{grid-column:1 / 6;grid-row:2}
+.theme-objects .about__facts{grid-column:7 / 13;grid-row:2;margin-top:calc(11px * 1.5 + 14px)}   /* first rule lines up with Disciplines' first rule */
+@media (max-width:1023px){.theme-objects .about__facts{margin-top:0}}
+
+/* ── Work Index: Gallery / Grid ───────────────────────── */
+.wi-bar{display:flex;justify-content:space-between;align-items:end;gap:16px 32px;flex-wrap:wrap;padding:clamp(28px,5vh,56px) 0 clamp(16px,2.5vh,28px)}
+.wi-bar .wi-title{font-size:clamp(42px,5vw,72px);margin:0;white-space:nowrap}
+.wi-bar__txt{display:flex;flex-direction:column;gap:6px;max-width:34em;text-wrap:balance}
+.wi-bar__txt p:first-child{font-size:clamp(15px,1.15vw,18px);line-height:1.55;color:var(--ink)}
+.wi-bar__txt .mono{color:var(--ink-2)}
+.wi-mode{display:inline-flex;gap:0;border:1px solid var(--ink);margin-left:auto}
+.wi-mode button{min-height:40px;padding:0 16px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.wi-mode button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.wi-mode button:not([aria-pressed="true"]):hover{color:var(--ink)}
+
+.gx{position:relative;margin:0 calc(var(--gut) * -1)}
+.gx__track{display:flex;align-items:flex-start;gap:clamp(36px,4.6vw,88px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--gut);padding:clamp(24px,4vh,44px) var(--gut) 28px;scrollbar-width:none;perspective:1400px;cursor:grab}
+.gx__track::-webkit-scrollbar{display:none}
+.gx__track.is-drag{cursor:grabbing;scroll-snap-type:none}
+.gx__track.is-drag a{pointer-events:none}
+.gx__it{flex:none;scroll-snap-align:start;margin-top:calc(var(--y) * 1svh)}
+.gx__a{display:flex;flex-direction:column;gap:14px;outline-offset:8px}
+.gx__fig{position:relative;display:block;height:clamp(170px,calc(var(--hh) * 1svh),560px);aspect-ratio:var(--ar);rotate:var(--r);transform:rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:translate .6s var(--ease),scale .6s var(--ease),rotate .6s var(--ease)}
+.gx__fig img{width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.gx__it:not(.is-cut) .gx__fig img{object-fit:cover;box-shadow:0 10px 24px rgba(24,24,24,.09)}
+.gx__it.is-cut .gx__fig img{filter:drop-shadow(0 10px 14px rgba(24,24,24,.08))}
+.gx__cap{display:flex;flex-direction:column;gap:3px;max-width:max(220px,100%)}
+.gx__t{font-size:clamp(18px,1.4vw,22px);font-weight:500;letter-spacing:-.025em;line-height:1.2;transition:color .3s}
+.gx__t small{font-size:13px;font-weight:400;letter-spacing:0;color:var(--ink-2);margin-left:8px}
+.gx__m{color:var(--ink-2)}
+@media (hover:hover){
+  .gx__a:hover .gx__fig{translate:0 -8px;scale:1.03;rotate:0deg}
+  .gx__a:hover .gx__t{color:var(--accent)}
+}
+.gx__a:focus-visible .gx__fig{translate:0 -8px;rotate:0deg}
+.gx__a:focus-visible .gx__t{color:var(--accent)}
+
+.gx__ctl{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 var(--gut);padding:10px 0 clamp(40px,7vh,80px);border-top:1px solid var(--line)}
+.gx__hint{color:var(--ink-2)}
+.gx__hint-t{display:none}
+@media (hover:none){.gx__hint-d{display:none}.gx__hint-t{display:inline}}
+.gx__btns{display:flex;gap:8px}
+.gx__btns button{width:44px;height:44px;border:1px solid var(--ink);display:grid;place-items:center;font-size:18px;transition:background .3s,color .3s,opacity .3s}
+.gx__btns button:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.gx__btns button:disabled{opacity:.25;cursor:default}
+
+/* Grid mode: ordered 2 columns, uniform frames — the quick way to find everything */
+.gx.is-grid .gx__track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 24px;overflow:visible;padding:clamp(20px,3vh,32px) var(--gut) 0;cursor:auto;perspective:none}
+.gx.is-grid .gx__it{margin-top:0}
+.gx.is-grid .gx__fig{height:auto;width:100%;aspect-ratio:16/10;rotate:0deg;transform:none;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.gx.is-grid .gx__fig{overflow:hidden}
+.gx.is-grid .gx__fig img{position:absolute;inset:0;object-fit:contain;padding:6% 8%;box-shadow:none;filter:none}
+.gx.is-grid .gx__it:not(.is-cut) .gx__fig img{object-fit:cover;padding:0}
+.gx.is-grid .gx__it.is-tall:not(.is-cut) .gx__fig img{object-fit:contain;padding:4% 0}   /* posters: never cropped */
+.gx.is-grid .gx__cap{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;max-width:none;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.gx.is-grid .gx__ctl{display:none}
+
+/* ── Category: one project (UX/UI, Branding) ─────────── */
+.wc-head{display:flex;align-items:baseline;gap:12px 28px;flex-wrap:wrap;padding:clamp(28px,5vh,52px) 0 clamp(12px,2vh,20px)}
+.wc-head .wi-title{font-size:clamp(42px,5vw,72px);margin:0;white-space:nowrap}
+.wc-desc{font-size:clamp(15px,1.2vw,18px);color:var(--ink-2)}
+.wc-desc b{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;margin-left:10px}
+.wc-feature{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);column-gap:clamp(24px,3.4vw,56px);align-items:center;padding:clamp(4px,1vh,12px) 0 clamp(48px,8vh,96px);outline-offset:8px}
+.wc-art{position:relative;display:block;width:min(100%,calc((100svh - 300px) / var(--ratio,0.7)));aspect-ratio:1 / var(--ratio,0.7);justify-self:center}
+.wc-art.is-single img{width:100%;height:100%;object-fit:contain}
+.wc-info{display:flex;flex-direction:column;gap:12px;align-self:center;max-width:30em}
+.wc-meta,.wc-role{color:var(--ink-2)}
+.wc-name{font-size:clamp(32px,3vw,52px);font-weight:500;letter-spacing:-.045em;line-height:1.02;transition:color .3s}
+.wc-name small{display:block;font-size:.36em;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-top:8px}
+.wc-headline{font-size:clamp(17px,1.35vw,21px);font-weight:500;letter-spacing:-.02em;line-height:1.5}
+.wc-summary{font-size:15px;line-height:1.7;color:var(--ink-2)}
+.wc-go{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;min-height:44px;margin-top:6px;border-bottom:1px solid var(--ink);color:var(--ink);transition:color .3s,border-color .3s}
+.wc-go i{font-style:normal;transition:transform .5s var(--ease)}
+@media (hover:hover){
+  .wc-feature:hover .ob{--hx:var(--sx);--hy:var(--sy)}
+  .wc-feature:hover .wc-name,.wc-feature:hover .wc-go{color:var(--accent);border-color:var(--accent)}
+  .wc-feature:hover .wc-go i{transform:translateX(6px)}
+}
+.wc-feature:focus-visible .ob{--hx:var(--sx);--hy:var(--sy)}
+.wc-feature:focus-visible .wc-name{color:var(--accent)}
+
+/* ── Category: several projects (Advertising) ─────────── */
+.wa{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);row-gap:clamp(48px,8vh,96px);padding:clamp(16px,3vh,32px) 0 clamp(56px,9vh,110px)}
+.wa__it:nth-child(1){grid-column:1/6}
+.wa__it:nth-child(2){grid-column:7/13;margin-top:clamp(40px,12vh,130px)}
+.wa__it:nth-child(3){grid-column:2/7;margin-top:clamp(-80px,-6vh,0px)}
+.wa__it:nth-child(4){grid-column:8/13;margin-top:clamp(24px,9vh,100px)}
+.wa__a{display:flex;flex-direction:column;gap:14px;outline-offset:8px}
+.wa__a .cv{transition:translate .6s var(--ease)}
+.wa__cap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.wa__t{font-size:clamp(22px,1.9vw,30px);font-weight:500;letter-spacing:-.035em;line-height:1.1;transition:color .3s}
+.wa__t small{font-size:.5em;font-weight:400;letter-spacing:0;color:var(--ink-2);margin-left:10px}
+.wa__m{color:var(--ink-2);white-space:nowrap}
+.wa__h{grid-column:1/3;font-size:15px;color:var(--ink-2)}
+.cv.r-16x9{aspect-ratio:16/9}
+@media (hover:hover){
+  .wa__a:hover .cv{translate:0 -8px}
+  .wa__a:hover .wa__t{color:var(--accent)}
+}
+.wa__a:focus-visible .wa__t{color:var(--accent)}
+
+@media (max-width:1023px){
+  .wc-feature{grid-template-columns:1fr;row-gap:28px}
+  .wc-art{width:100%}
+  .wc-info{max-width:none}
+}
+@media (max-width:767px){
+  .wi-bar{padding-top:24px}
+  .wi-bar .wi-title,.wc-head .wi-title{font-size:clamp(36px,11vw,48px)}
+  .wi-mode{margin-left:0}
+  .gx__fig{height:clamp(170px,calc(var(--hh) * .8svh),340px)}
+  .gx.is-grid .gx__track{grid-template-columns:1fr}
+  .wc-head{flex-direction:column;gap:6px}
+  .wa{display:flex;flex-direction:column;row-gap:44px}
+  .wa__it:nth-child(n){margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .ob,.oo__art,.oo__l,.fx-card,.fx-beam,.gx__fig,.wa__a .cv{transition:none!important}
+  .fx-steam,.fx-orbit,.fx-lamp,.fx-beam{display:none}
+}
+
+/* ── Contact (home footer): one 12-column grid for the title and every row,
+   so the title and the contact values share one left edge (column 4). Whole row = one link. ── */
+.theme-objects .ftr{background:#fff}
+.theme-objects .ftr__head{align-items:start}
+.theme-objects .ftr__intro{grid-column:4 / 13;display:flex;flex-direction:column;gap:clamp(10px,1.6vh,16px)}
+.theme-objects .ftr__title{font-size:clamp(32px,4.2vw,64px);font-weight:500;letter-spacing:-.045em;line-height:1.05;margin:0}
+.theme-objects .ftr__lead{font-size:clamp(16px,1.35vw,20px);font-weight:400;letter-spacing:-.01em;line-height:1.6;color:var(--ink-2)}
+.theme-objects .ftr__rows li{border-top:1px solid var(--line)}
+.theme-objects .ftr__row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:baseline;padding:20px 0;border-top:0;color:var(--ink)}
+.theme-objects .ftr__k{grid-column:1 / 4;color:var(--ink-2)}
+.theme-objects .ftr__v,.theme-objects .ftr__row .pending{grid-column:4 / 12;font-size:clamp(20px,2.2vw,32px);font-weight:500;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere;transition:color .3s}
+.theme-objects .ftr__go{grid-column:12 / 13;justify-self:end;font-style:normal;font-size:clamp(16px,1.4vw,20px);line-height:1;transition:color .3s,transform .5s var(--ease)}
+.theme-objects a.ftr__row:hover .ftr__v,.theme-objects a.ftr__row:hover .ftr__go,
+.theme-objects a.ftr__row:focus-visible .ftr__v,.theme-objects a.ftr__row:focus-visible .ftr__go{color:var(--accent)}
+.theme-objects a.ftr__row:hover .ftr__go,.theme-objects a.ftr__row:focus-visible .ftr__go{transform:translate(3px,-3px)}
+.theme-objects a.ftr__row:focus-visible{outline-offset:-2px}
+@media (max-width:1023px){     /* stacked: the label sits above its value, so values share the title's left edge */
+  .theme-objects .ftr__intro{grid-column:1 / -1}
+  .theme-objects .ftr__row{grid-template-columns:minmax(0,1fr) auto;row-gap:6px;column-gap:12px;padding:16px 0}
+  .theme-objects .ftr__k{grid-column:1;grid-row:1}
+  .theme-objects .ftr__v,.theme-objects .ftr__row .pending{grid-column:1;grid-row:2;font-size:clamp(18px,4.6vw,26px)}
+  .theme-objects .ftr__go{grid-column:2;grid-row:2}
+}
